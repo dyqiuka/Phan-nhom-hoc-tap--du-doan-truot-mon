@@ -1,0 +1,62 @@
+# ==========================================
+# BỘ CẤU HÌNH TRUNG TÂM (CENTRAL CONFIG)
+# ==========================================
+
+system:
+  seed: 42 # Cố định random seed để kết quả tái lập được 100%
+
+paths:
+  # Dữ liệu thô (Raw)
+  raw_mat: "data/raw/student-mat.csv"
+  raw_por: "data/raw/student-por.csv"
+  
+  # Dữ liệu trung gian & Đã xử lý (Processed)
+  raw_merged: "outputs/data/raw_merged_data.csv"
+  processed_data: "outputs/data/cleaned_student_data.csv"
+  
+  # Thư mục đầu ra (Outputs)
+  figures_dir: "outputs/figures/"
+  tables_dir: "outputs/tables/"
+  models_dir: "outputs/models/"
+  reports_dir: "outputs/reports/"
+
+data_prep:
+  pass_threshold: 10 # Điểm qua môn (Hệ Bồ Đào Nha 0-20)
+  # 13 thuộc tính khóa để gộp 2 dataset (Tránh hardcode trong file Python)
+  merge_keys: ["school", "sex", "age", "address", "famsize", "Pstatus", "Medu", "Fedu", "Mjob", "Fjob", "reason", "nursery", "internet"]
+
+features:
+  # Cấu hình Rời rạc hóa (Binning) hành vi
+  absences_bins: [-1, 5, 15, 100]
+  absences_labels: ['Low', 'Medium', 'High']
+  
+  studytime_bins: [0, 1.5, 2.5, 5]
+  studytime_labels: ['Low', 'Medium', 'High']
+  
+  failures_bins: [-1, 0, 10]
+  failures_labels: ['None', 'Has_Failed']
+
+mining:
+  association:
+    min_support: 0.15      # Ngưỡng xuất hiện tối thiểu
+    min_confidence: 0.60   # Độ tin cậy tối thiểu (60%)
+    min_lift: 1.1          # Mức độ tương quan (Lift > 1 là có quy luật)
+  clustering:
+    n_clusters: 3          # Số cụm hành vi sinh viên
+    n_init: 10             # Số lần khởi tạo thuật toán K-Means
+
+modeling:
+  train_test_split:
+    test_size: 0.2         # 80% Train, 20% Test
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+  xgboost:
+    use_label_encoder: false
+    eval_metric: "logloss"
+  semi_supervised:
+    pseudo_label_threshold: 0.75 # Chỉ tin tưởng AI nếu độ tự tin > 75%
+    unlabeled_ratio: 0.7         # Giả lập 70% sinh viên bị mất nhãn (Self-training)
+
+time_series:
+  interpolated_weeks: 10   # Số tuần giả lập nội suy từ điểm G1 -> G2
